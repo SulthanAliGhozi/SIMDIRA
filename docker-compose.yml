@@ -1,0 +1,35 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: simdira_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: simdira_rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: simdira
+      RABBITMQ_DEFAULT_PASS: simdira_secret
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: simdira_mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: simdira
+      MYSQL_USER: simdira
+      MYSQL_PASSWORD: simdira_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    volumes:
+      - simdira_mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+volumes:
+  simdira_mysql_data:

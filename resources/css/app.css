@@ -1,0 +1,271 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --color-himadira: #005DA3;
+    --color-himadira-dark: #00447A;
+    --color-himadira-deep: #001D36;
+    --color-himadira-soft: #EDF4FA;
+    --color-resonansi: #D99B00;
+    --color-resonansi-bright: #FACC15;
+    --color-surface: #F4F7FA;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        overflow-x: clip;
+    }
+
+    body {
+        overflow-x: clip;
+        background-color: #FFFFFF;
+        color: #0F172A;
+        font-family: var(--font-sans);
+    }
+
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    [role='button'],
+    [role='tab'] {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    input:disabled,
+    select:disabled,
+    textarea:disabled {
+        cursor: not-allowed;
+    }
+
+    :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 2px solid #005DA3;
+        outline-offset: 2px;
+    }
+}
+
+.focus-ring-light:focus-visible {
+    outline: 2px solid #FFFFFF;
+    outline-offset: 2px;
+}
+
+/* Smart Portal Capsule Navbar: Menyatu di puncak, Morph jadi Kapsul Melayang saat scroll (Transparan turun, Solid naik) */
+.portal-navbar-shell {
+    padding: 0;
+    transition: padding 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portal-navbar-shell.is-floating {
+    padding: 10px 14px 0;
+}
+
+.portal-navbar {
+    margin-inline: auto;
+    max-width: 100%;
+    border-radius: 0;
+    background-color: #ffffff;
+    border: 1px solid transparent;
+    border-bottom-color: #e2e8f0;
+    transition: max-width 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+                backdrop-filter 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.portal-navbar.is-scrolled-down {
+    max-width: 80rem;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.72);
+    border-color: rgba(148, 163, 184, 0.35);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    box-shadow: 0 12px 32px -12px rgba(0, 21, 41, 0.22);
+}
+
+.portal-navbar.is-scrolled-up {
+    max-width: 80rem;
+    border-radius: 9999px;
+    background-color: #ffffff;
+    border-color: rgba(203, 213, 225, 0.9);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 12px 30px -12px rgba(0, 21, 41, 0.18);
+}
+
+/* Back-to-Top Floating Button */
+.back-to-top-btn {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+    pointer-events: none;
+    transition: opacity 220ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 160ms ease;
+}
+
+.back-to-top-btn.is-shown {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+}
+
+/* Top Scroll Progress Bar (2.5px, #005DA3 -> #FACC15) */
+.scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    z-index: 60;
+    pointer-events: none;
+    background: linear-gradient(90deg, #005DA3 0%, #0077CC 68%, #FACC15 100%);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+}
+
+/* Animated Navbar Link Underline */
+.nav-link-animated {
+    position: relative;
+}
+
+.nav-link-animated::after {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0;
+    height: 2px;
+    background-color: #005DA3;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link-animated:hover::after,
+.nav-link-animated:focus-visible::after,
+.nav-link-animated[aria-current='page']::after {
+    transform: scaleX(1);
+}
+
+/* Micro-interactions: Photo Zoom (1.03), Card Lift (-2px), Tactile Press (0.98) */
+.photo-zoom {
+    transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+
+.group:hover .photo-zoom,
+.group:focus-visible .photo-zoom {
+    transform: scale(1.03);
+}
+
+.card-lift {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 240ms ease;
+    will-change: transform;
+}
+
+.card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -12px rgba(0, 29, 54, 0.16);
+}
+
+.btn-press {
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 120ms ease;
+    will-change: transform;
+}
+
+.btn-press:active {
+    transform: scale(0.98);
+}
+
+/* Parallax Layers */
+.parallax-layer {
+    transform: translate3d(0, 0, 0) scale(1.06);
+    will-change: transform;
+}
+
+.parallax-frame {
+    transform: translate3d(0, 0, 0);
+    will-change: transform;
+}
+
+/* Hero Carousel Smooth Crossfade (zero cropping zoom) */
+.hero-slide-layer {
+    transition: opacity 650ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity;
+}
+
+.hero-progress-fill {
+    transition: width 260ms ease, background-color 200ms ease;
+}
+
+/* Scroll-Of-Animation (SOA) Reveal Engine */
+html.js-soa [data-soa] {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+    transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1), transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+}
+
+@media (min-width: 768px) {
+    html.js-soa [data-soa='fade-left'] {
+        transform: translate3d(28px, 0, 0);
+    }
+
+    html.js-soa [data-soa='fade-right'] {
+        transform: translate3d(-28px, 0, 0);
+    }
+}
+
+html.js-soa [data-soa].is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .scroll-progress-bar {
+        display: none;
+    }
+
+    .photo-zoom,
+    .card-lift,
+    .btn-press,
+    .nav-link-animated::after,
+    .hero-slide-layer,
+    .hero-progress-fill,
+    html.js-soa [data-soa] {
+        transition: none !important;
+        animation: none !important;
+    }
+
+    .parallax-layer,
+    .parallax-frame,
+    .hero-slide-layer.is-active-slide {
+        transform: none !important;
+    }
+
+    html.js-soa [data-soa] {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .group:hover .photo-zoom,
+    .group:focus-visible .photo-zoom,
+    .card-lift:hover,
+    .btn-press:active {
+        transform: none !important;
+    }
+}
