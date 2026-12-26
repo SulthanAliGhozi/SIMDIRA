@@ -1,127 +1,93 @@
 <div align="center">
-
-# SIMDIRA
-
-**Sistem Informasi Manajemen HIMADIRA**
-
-Dual-port student organization management platform separating the **Web Portal & Filament Admin Panel** (`:8000`) from a **Pure JSON REST API Backend** (`:8001`) with strict fail-closed API dependency.
-
-![Laravel 13](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)
-![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white)
-![Filament v5](https://img.shields.io/badge/Filament-v5-FDAE4B?style=flat-square&logo=laravel&logoColor=white)
-![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Redis%20%7C%20RabbitMQ%20%7C%20MySQL-2496ED?style=flat-square&logo=docker&logoColor=white)
-
+  <img src="./docs/banner.svg" alt="SIMDIRA — Sistem Informasi Manajemen HIMADIRA" width="100%" />
+  <br /><br />
+  <p>
+    <strong>One unified workspace to run every operation inside HIMADIRA.</strong><br />
+    Events, finances, inventory loans, recruitment, aspirations, merch orders, and PEMIRA e-voting — built with clean service separation and automated background workflows.
+  </p>
+  <p>
+    <a href="#features">Features</a> &nbsp;&middot;&nbsp;
+    <a href="#architecture">Architecture</a> &nbsp;&middot;&nbsp;
+    <a href="#tech-stack">Tech Stack</a> &nbsp;&middot;&nbsp;
+    <a href="#quick-start">Quick Start</a> &nbsp;&middot;&nbsp;
+    <a href="./PRD.md">PRD</a>
+  </p>
 </div>
 
 ---
 
-## Overview
+## Why SIMDIRA?
 
-**SIMDIRA** manages end-to-end operations for **HIMADIRA** (student association) — from public portals, event ticketing with QR check-in, inventory loans, cash dues, meeting attendance, open recruitment, aspirations, merchandise store, and PEMIRA e-voting, to AI-assisted drafting, meeting summarization, and aspiration analysis.
+Student associations usually juggle spreadsheets, scattered Google Forms, chat threads, and manual attendance lists. **SIMDIRA** brings the entire workflow into one structured web platform with two tailored experiences:
 
-The repository uses a **strict Dual-Port architecture**:
+- **Public Member Portal** — open to students for discovering cabinets, events, news, galleries, submitting aspirations, borrowing equipment, registering for recruitment, ordering merchandise, and voting in PEMIRA.
+- **Management Panel (Filament v5)** — a role-protected workspace for executives and divisions to manage calendars, approvals, finances, letters, KPI tracking, QR check-ins, and audit trails.
 
-- **Frontend Web Portal & Filament Admin Panel (root — Port `8000`)** consumes every piece of data from `http://127.0.0.1:8001/api` via `BackendApiClient` with **no local database fallback**.
-- **Backend Pure JSON REST API (`backend/` — Port `8001`)** owns all **56 REST route definitions**, the primary database, RBAC policies, schedule conflict validation, event-driven queued listeners, and third-party API integrations.
-- Stopping Port `8001` causes the public portal and `/admin` to immediately return **`HTTP 502 Bad Gateway`**, proving true service separation via `EnsureBackendApiOnline`.
+---
+
+## Features
+
+| Module | What it handles |
+| :--- | :--- |
+| **Events & Ticketing** | Public event pages, registration, QR e-tickets, check-in scanner, and certificate verification |
+| **Master Calendar** | Unified cabinet schedule with automatic conflict detection & Google Calendar sync |
+| **Finance & Cash Dues** | Member dues proof verification, cash flow charts, transactions, and Midtrans Sandbox payments |
+| **Inventory Loans** | Equipment catalog, request/approval flow, handover & return logs, overdue alerts, and tracking codes |
+| **Open Recruitment** | Oprec batches, online applications, status tracking, and one-click promotion to active member |
+| **Aspirations & AI** | Student feedback board with Gemini AI sentiment/summary analysis and drafting helper |
+| **Meetings & Attendance** | Active meeting check-in via NIM & meeting code plus AI-powered minutes summarization |
+| **Merchandise Store** | Product catalog, order tracking, payment proof upload, and admin approval |
+| **PEMIRA E-Voting** | Election configuration, candidate dashboard, and digital ballot casting |
+| **Governance & RBAC** | Filament Shield permissions, letters/archives, Pengurus KPI dashboard, and Spatie ActivityLog |
+
+---
+
+## Architecture
+
+SIMDIRA separates its **presentation layer** from its **core API service**. Every page in the web portal and admin panel pulls live JSON directly from the backend API rather than touching the database locally, keeping business logic, access control, and third-party integrations in one place.
 
 ```mermaid
 flowchart LR
-  User["Members & Public"] --> FE["Frontend & Filament Panel<br/>Port 8000"]
-  FE -->|"Strict REST JSON<br/>(HTTP 502 if offline)"| BE["Backend API Service<br/>Port 8001"]
-  BE --> DB["Database<br/>(SQLite / MySQL)"]
-  BE --> Q["Queue Workers<br/>(Database / Redis / RabbitMQ)"]
-  Q --> Ext["External Services<br/>Google Calendar · Midtrans · Brevo · Gemini AI"]
+  U["Students & Admins"] --> FE["Web Portal &<br/>Filament Panel"]
+  FE -->|"Strict JSON API<br/>(fail-closed)"| BE["SIMDIRA REST API<br/>(56 endpoints)"]
+  BE --> DB["Database<br/>SQLite / MySQL"]
+  BE --> Q["Event-Driven Queue<br/>Redis / RabbitMQ"]
+  Q --> EXT["Google Calendar · Midtrans<br/>Brevo Email · Gemini AI"]
 ```
 
----
-
-## Key Features
-
-### Public Web Portal (`:8000`)
-- Organization landing page, cabinet directory, news/articles, galleries, and master calendar
-- Event catalog, online registration, QR e-ticket lookup, and certificate verification
-- Inventory catalog, loan requests, and live loan tracking by code
-- Open recruitment (Oprec) registration & application status checker
-- Cash dues proof upload, aspiration submission, merchandise store orders, and PEMIRA voting
-- Self-service member authentication (`login`, `register`, `forgot/reset password`, `profile`)
-
-### Admin Panel — Filament v5 (`:8000/admin`)
-- **22 Filament Resources:** Cabinets, Divisions, Users, Hero Slides, Posts, Galleries, Events, Meetings, Schedule Tags, Archives, Letters, Inventories, Inventory Loans, Cash Dues, Transactions, Oprec Batches, Oprec Applications, Aspirations, Elections, Merchandise Products, Merchandise Orders, and Activity Logs
-- **5 Custom Pages:** Master Calendar (Guava Calendar), Organization Settings, PEMIRA Dashboard, Pengurus KPI, and QR Check-In Scanner
-- **6 Dashboard Widgets:** Stats Overview, Quick Actions, Cash Flow Chart, Upcoming Agenda, Overdue Loans, and Cabinet Calendar
-- Role-based access control powered by **Filament Shield** and audit trails via **Spatie ActivityLog**
-
-### Backend API & Event-Driven Services (`:8001`)
-- **56 REST route definitions** covering portal data, auth, events, certificates, meetings, inventory loans, finance, oprec, aspirations, merchandise store, PEMIRA, webhooks, and AI utilities
-- **Domain & Integration Services:** `ScheduleConflictService`, `GoogleCalendarService`, `MidtransService`, `BrevoEmailService`, `GeminiAiService`, `QrCodeService`, `WhatsAppLinkService`, and `AdminNotificationService`
-- **6 Events & 7 Queued Listeners:**
-  - `EventApproved` → `NotifyEventApprovedByEmail`, `SyncEventToGoogleCalendar`
-  - `EventRegistrationPaid` → `HandleEventRegistrationPaid`
-  - `CashDuePaid` → `HandleCashDuePaid`
-  - `InventoryLoanStatusChanged` → `HandleInventoryLoanStatusChanged`
-  - `OprecStatusUpdated` → `HandleOprecStatusUpdated`
-  - `AspirationSubmitted` → `AnalyzeAspirationWithAi`
-
----
-
-## Project Structure
-
-```text
-SIMDIRA/
-├── app/
-│   ├── Filament/                # 22 Resources, 5 Custom Pages, 6 Widgets
-│   ├── Http/Middleware/         # EnsureBackendApiOnline (HTTP 502 guard)
-│   └── Services/                # BackendApiClient (strict HTTP consumer)
-├── backend/
-│   ├── app/Events/              # 6 domain events
-│   ├── app/Listeners/           # 7 queued/event listeners
-│   ├── app/Http/Controllers/Api/
-│   ├── app/Services/            # Conflict check, Midtrans, Brevo, GCal, Gemini AI, QR
-│   ├── database/                # Migrations & seeders
-│   └── routes/api.php           # 56 REST API route definitions
-├── docker-compose.yml           # Optional Redis, RabbitMQ, and MySQL services
-├── PRD.md                       # Full Product Requirements Document
-├── resources/ & routes/         # Public portal views & web routes
-└── tests/ & backend/tests/      # Feature & API test suites
-```
+- **Fail-closed by design:** when the API service is unreachable, the frontend intentionally surfaces a clear `502` service-unavailable screen instead of showing stale local data.
+- **Event-driven side effects:** key domain events (`EventApproved`, `EventRegistrationPaid`, `CashDuePaid`, `InventoryLoanStatusChanged`, `OprecStatusUpdated`, `AspirationSubmitted`) dispatch queued listeners for email notifications, calendar sync, and AI analysis.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technologies |
-| :--- | :--- |
-| **Backend & API** | PHP 8.3+, Laravel 13, Spatie Permission, Spatie ActivityLog, Predis |
-| **Frontend & Admin** | Filament v5, Filament Shield, Guava Calendar, Tailwind CSS v4, Vite 8 |
-| **Utilities & Docs** | `barryvdh/laravel-dompdf`, `chillerlan/php-qrcode` |
-| **Infrastructure** | SQLite (default local), MySQL 8, Redis 7, RabbitMQ 3 (via Docker Compose) |
-| **Integrations** | Google Calendar API, Midtrans Sandbox, Brevo Email API, Google Gemini AI |
-| **Testing** | PHPUnit 12, Laravel Collision |
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=laravel,php,tailwind,vite,sqlite,mysql,redis,docker&theme=dark&perline=8" alt="SIMDIRA Tech Stack" />
+</p>
+
+- **Application:** Laravel 13, PHP 8.3+, Filament v5, Filament Shield, Guava Calendar, Tailwind CSS v4, Vite 8
+- **Data & Async:** SQLite (default local), MySQL 8, Redis 7, RabbitMQ 3, Predis, Spatie ActivityLog & Permission
+- **Documents & QR:** `barryvdh/laravel-dompdf`, `chillerlan/php-qrcode`
+- **External Integrations:** Google Calendar API, Midtrans Sandbox, Brevo Email API, Google Gemini AI
 
 ---
 
-## Getting Started
+## Quick Start
 
-### Prerequisites
-- PHP >= 8.3 & Composer
-- Node.js & npm
-- Optional: Docker & Docker Compose (for Redis, RabbitMQ, and MySQL)
-
-### Installation
+### 1. Clone & install
 
 ```bash
 git clone https://github.com/SulthanAliGhozi/SIMDIRA.git
 cd SIMDIRA
 
-# Install root (Frontend + Filament) dependencies
+# Web Portal & Filament Admin
 composer install
 cp .env.example .env
 php artisan key:generate
 npm install && npm run build
 
-# Install backend (REST API) dependencies
+# REST API Backend
 cd backend
 composer install
 cp .env.example .env
@@ -130,75 +96,84 @@ php artisan migrate --seed
 cd ..
 ```
 
-*(Optional)* Start supporting infrastructure services:
+### 2. Run the app
+
+Open two terminals:
 
 ```bash
-docker compose up -d
-```
-
-### Running Locally (2 Required Terminals)
-
-**Terminal 1 — Backend Pure JSON REST API (`Port 8001`):**
-```bash
+# Terminal 1 — API service
 cd backend
 php artisan serve --host=127.0.0.1 --port=8001
 ```
-Health check: `http://127.0.0.1:8001/api/health`
 
-**Terminal 2 — Frontend Portal & Filament Admin (`Port 8000`):**
 ```bash
+# Terminal 2 — Web portal & admin panel
 php artisan serve --host=127.0.0.1 --port=8000
 ```
-- Public Portal: `http://127.0.0.1:8000`
-- Admin Panel: `http://127.0.0.1:8000/admin`
 
-**Terminal 3 *(Optional)* — Queue Worker:**
-```bash
-cd backend
-php artisan queue:work
+Visit **`http://127.0.0.1:8000`** for the public portal, **`http://127.0.0.1:8000/admin`** for the management panel, and **`http://127.0.0.1:8001/api/health`** to check API status.
+
+<details>
+  <summary><strong>Optional: Queue worker & Docker services (Redis, RabbitMQ, MySQL)</strong></summary>
+
+  ```bash
+  # Background worker for emails, calendar sync & AI jobs
+  cd backend
+  php artisan queue:work
+
+  # Optional local infrastructure
+  cd ..
+  docker compose up -d
+  ```
+</details>
+
+<details>
+  <summary><strong>Demo accounts & public lookup codes</strong></summary>
+
+  **Admin Panel (`/admin`)**
+
+  | Role | Email | Password |
+  | :--- | :--- | :--- |
+  | Super Admin (Ketua) | `admin@simdira.test` | `password` |
+  | Bendahara Umum | `bendahara@simdira.test` | `password` |
+  | Sekretaris Umum | `sekretaris@simdira.test` | `password` |
+  | Kepala Divisi PSDM | `kadiv@simdira.test` | `password` |
+  | Staf Kominfo | `pengurus@simdira.test` | `password` |
+
+  **Public Portal Codes**
+  - **Event E-Tickets:** `EVT-2026-SEM001`, `EVT-2026-WRK001`
+  - **Inventory Tracking:** `INV-2026-DEMO1`, `INV-2026-DEMO2`
+  - **Oprec Status:** `OPR-2026-DEMO1`
+  - **Aspiration Tracking:** `ASP-2026-DEMO1`, `ASP-2026-DEMO2`
+  - **Meeting Attendance:** NIM `230101001` · Code `RPT-PLENO1`
+</details>
+
+<details>
+  <summary><strong>Run automated tests</strong></summary>
+
+  ```bash
+  cd backend && php artisan test
+  cd .. && php artisan test
+  ```
+</details>
+
+---
+
+## Project Layout
+
+```text
+SIMDIRA/
+├── app/            # Web portal, Filament panel, middleware & API client
+├── backend/        # REST API service, domain events, listeners, integrations & migrations
+├── docs/           # Visual assets for documentation
+├── resources/      # Blade views & frontend assets
+├── routes/         # Public portal routes
+├── docker-compose.yml
+└── PRD.md          # Full Product Requirements Document
 ```
 
-> **Fail-Closed Verification:** Stop Terminal 1 (`Ctrl+C` on Port `8001`) and refresh `http://127.0.0.1:8000` or `/admin`. Both return **`HTTP 502 Bad Gateway`** immediately with zero stale local fallback.
-
 ---
 
-## Demo Accounts & Lookup Codes
-
-### Admin Panel (`/admin`)
-
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| **Ketua / Super Admin** | `admin@simdira.test` | `password` |
-| **Bendahara Umum** | `bendahara@simdira.test` | `password` |
-| **Sekretaris Umum** | `sekretaris@simdira.test` | `password` |
-| **Kepala Divisi PSDM** | `kadiv@simdira.test` | `password` |
-| **Staf Kominfo** | `pengurus@simdira.test` | `password` |
-
-### Public Portal Demo Codes
-- **Event E-Tickets:** `EVT-2026-SEM001`, `EVT-2026-WRK001`
-- **Inventory Loan Tracking:** `INV-2026-DEMO1`, `INV-2026-DEMO2`
-- **Open Recruitment Status:** `OPR-2026-DEMO1`
-- **Aspiration Tracking:** `ASP-2026-DEMO1`, `ASP-2026-DEMO2`
-- **Meeting Attendance:** NIM `230101001` · Code `RPT-PLENO1`
-
----
-
-## Running Tests
-
-```bash
-# Backend REST API tests
-cd backend && php artisan test
-
-# Frontend & 502 failover tests
-cd .. && php artisan test
-```
-
----
-
-## Documentation
-
-Full requirements and domain specifications are available in [PRD.md](./PRD.md).
-
-## License
-
-MIT License. Built by [Sulthan Ali Ghozi](https://github.com/SulthanAliGhozi).
+<p align="center">
+  <sub>Built by <a href="https://github.com/SulthanAliGhozi">Sulthan Ali Ghozi</a> &middot; MIT License</sub>
+</p>

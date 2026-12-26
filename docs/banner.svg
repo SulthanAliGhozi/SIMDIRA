@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="SIMDIRA — Sistem Informasi Manajemen HIMADIRA">
+  <defs>
+    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b111b"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0c1522"/>
+    </linearGradient>
+    <radialGradient id="sg1" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sg2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stitle" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="60%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#5eead4"/>
+    </linearGradient>
+    <pattern id="sgrid" width="44" height="44" patternUnits="userSpaceOnUse">
+      <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#1e293b" stroke-width="1" stroke-opacity="0.45"/>
+    </pattern>
+    <clipPath id="sclip">
+      <rect x="0" y="0" width="1200" height="320" rx="14"/>
+    </clipPath>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Ubuntu, sans-serif; }
+      .mono { font-family: "JetBrains Mono", "Fira Code", "DejaVu Sans Mono", Menlo, monospace; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#sclip)">
+    <rect width="1200" height="320" fill="url(#sbg)"/>
+    <rect width="1200" height="320" fill="url(#sgrid)"/>
+    <circle cx="230" cy="120" r="280" fill="url(#sg1)"/>
+    <circle cx="960" cy="210" r="290" fill="url(#sg2)"/>
+
+    <!-- Left: Brand & Pitch -->
+    <g transform="translate(76, 66)">
+      <rect x="0" y="0" width="196" height="28" rx="14" fill="#0d2a2e" stroke="#14b8a6" stroke-opacity="0.5"/>
+      <circle cx="16" cy="14" r="3.6" fill="#2dd4bf"/>
+      <text class="sans" x="28" y="18.2" fill="#99f6e4" font-size="11" font-weight="600" letter-spacing="1.2">HIMADIRA PLATFORM</text>
+
+      <text class="sans" x="0" y="92" font-size="60" font-weight="800" letter-spacing="-1.4" fill="url(#stitle)">SIMDIRA</text>
+      <text class="sans" x="2" y="128" fill="#cbd5e1" font-size="18" font-weight="500">Sistem Informasi Manajemen HIMADIRA</text>
+      <text class="sans" x="2" y="156" fill="#94a3b8" font-size="14.5">One platform for events, finances, inventory, recruitment, aspirations, store &amp; e-voting.</text>
+
+      <g transform="translate(0, 180)">
+        <rect x="0" y="0" width="108" height="28" rx="6" fill="#131e30" stroke="#28354a"/>
+        <text class="mono" x="54" y="18" text-anchor="middle" fill="#7dd3fc" font-size="11.5">Laravel 13</text>
+        <rect x="118" y="0" width="108" height="28" rx="6" fill="#131e30" stroke="#28354a"/>
+        <text class="mono" x="172" y="18" text-anchor="middle" fill="#5eead4" font-size="11.5">Filament v5</text>
+        <rect x="236" y="0" width="96" height="28" rx="6" fill="#131e30" stroke="#28354a"/>
+        <text class="mono" x="284" y="18" text-anchor="middle" fill="#cbd5e1" font-size="11.5">REST API</text>
+        <rect x="342" y="0" width="114" height="28" rx="6" fill="#131e30" stroke="#28354a"/>
+        <text class="mono" x="399" y="18" text-anchor="middle" fill="#fde68a" font-size="11.5">Gemini AI</text>
+      </g>
+    </g>
+
+    <!-- Right: Clean Module Overview Card -->
+    <g transform="translate(760, 48)">
+      <rect x="0" y="0" width="364" height="224" rx="14" fill="#0f172a" fill-opacity="0.92" stroke="#26354d" stroke-width="1.2"/>
+      <text class="sans" x="24" y="34" fill="#e2e8f0" font-size="13.5" font-weight="700">Platform Overview</text>
+      <text class="mono" x="340" y="33" text-anchor="end" fill="#2dd4bf" font-size="11">Modular</text>
+      <line x1="24" y1="48" x2="340" y2="48" stroke="#1e293b"/>
+
+      <g transform="translate(24, 68)">
+        <rect x="0" y="0" width="148" height="58" rx="9" fill="#131f33" stroke="#233148"/>
+        <text class="sans" x="14" y="26" fill="#f8fafc" font-size="20" font-weight="700">22</text>
+        <text class="sans" x="14" y="45" fill="#94a3b8" font-size="11.5">Admin modules</text>
+
+        <rect x="168" y="0" width="148" height="58" rx="9" fill="#131f33" stroke="#233148"/>
+        <text class="sans" x="182" y="26" fill="#f8fafc" font-size="20" font-weight="700">56</text>
+        <text class="sans" x="182" y="45" fill="#94a3b8" font-size="11.5">API endpoints</text>
+
+        <rect x="0" y="72" width="148" height="58" rx="9" fill="#131f33" stroke="#233148"/>
+        <text class="sans" x="14" y="98" fill="#5eead4" font-size="15" font-weight="700">Event-Driven</text>
+        <text class="sans" x="14" y="117" fill="#94a3b8" font-size="11.5">Queue &amp; webhooks</text>
+
+        <rect x="168" y="72" width="148" height="58" rx="9" fill="#131f33" stroke="#233148"/>
+        <text class="sans" x="182" y="98" fill="#7dd3fc" font-size="15" font-weight="700">Connected</text>
+        <text class="sans" x="182" y="117" fill="#94a3b8" font-size="11.5">GCal · Midtrans · Brevo</text>
+      </g>
+    </g>
+
+    <rect x="0.75" y="0.75" width="1198.5" height="318.5" rx="13.5" fill="none" stroke="#253247" stroke-width="1.5"/>
+  </g>
+</svg>
